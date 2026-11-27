@@ -1,7 +1,7 @@
 import { parseCellRef, parseColRef, parseRowRef, MAX_COLS, MAX_ROWS } from './address';
 import type { BinaryOp, Node, RangeEnd } from './ast';
-import { printFormula } from './ast';
-import { resolveFunctionName } from './functionNames';
+import { printFormula, printNode } from './ast';
+import { germanFunctionName, resolveFunctionName } from './functionNames';
 import { tokenize, type Token } from './tokenizer';
 import type { ErrorCode } from './values';
 
@@ -288,17 +288,6 @@ export function parseFormula(text: string, options: ParseOptions = {}): Node {
   return new Parser(tokens, text.length).parse();
 }
 
-function hasSemicolonOutsideStrings(text: string): boolean {
-  let inStr = false;
-  let inSheet = false;
-  for (const ch of text) {
-    if (ch === '"' && !inSheet) inStr = !inStr;
-    else if (ch === "'" && !inStr) inSheet = !inSheet;
-    else if (ch === ';' && !inStr && !inSheet) return true;
-  }
-  return false;
-}
-
 export interface CanonicalizeResult {
   /** Canonical formula text (starting with '='), or the input if it could not be parsed. */
   formula: string;
@@ -308,12 +297,12 @@ export interface CanonicalizeResult {
 
 /**
  * Converts user input into canonical formula text (English function names,
- * ',' separators, '.' decimals). In German locale, ';' separated formulas and
- * decimal commas are accepted.
+ * ',' separators, '.' decimals). In German locale the German notation is tried
+ * first (like German Excel: "1,5" is a decimal number, ';' separates arguments);
+ * formulas that only parse in English notation (e.g. "=ROUND(A1,2)") still work.
  */
 export function canonicalizeFormula(text: string, locale: 'de' | 'en' = 'de'): CanonicalizeResult {
-  const attempts: Array<'en' | 'de'> =
-    locale === 'de' ? (hasSemicolonOutsideStrings(text) ? ['de', 'en'] : ['en', 'de']) : ['en'];
+  const attempts: Array<'en' | 'de'> = locale === 'de' ? ['de', 'en'] : ['en'];
   let firstError: ParseError | undefined;
   for (const style of attempts) {
     try {
@@ -328,4 +317,42 @@ export function canonicalizeFormula(text: string, locale: 'de' | 'en' = 'de'): C
     }
   }
   return { formula: text, error: firstError };
+}
+
+function printGerman(node: Node): string {
+  switch (node.type) {
+    case 'num':
+      return printNode(node).replace('.', ',');
+    case 'bool':
+      return node.value ? 'WAHR' : 'FALSCH';
+    case 'unary':
+      return node.op + printGerman(node.arg);
+    case 'percent':
+      return `${printGerman(node.arg)}%`;
+    case 'binary':
+      return printGerman(node.left) + node.op + printGerman(node.right);
+    case 'call':
+      return `${germanFunctionName(node.name) ?? node.name}(${node.args.map(printGerman).join(';')})`;
+    case 'paren':
+      return `(${printGerman(node.expr)})`;
+    case 'array':
+      // ", " (with space) keeps column separators apart from decimal commas
+      return `{${node.rows.map((r) => r.map(printGerman).join(', ')).join(';')}}`;
+    default:
+      return printNode(node);
+  }
+}
+
+/**
+ * Formats a canonical formula for display and editing in the given locale – the
+ * inverse of canonicalizeFormula. German: German function names, ';' between
+ * arguments, decimal commas, WAHR/FALSCH. Unparsable formulas are returned unchanged.
+ */
+export function localizeFormula(formula: string, locale: 'de' | 'en' = 'de'): string {
+  if (locale !== 'de' || !formula.startsWith('=')) return formula;
+  try {
+    return `=${printGerman(parseFormula(formula, { style: 'en' }))}`;
+  } catch {
+    return formula;
+  }
 }

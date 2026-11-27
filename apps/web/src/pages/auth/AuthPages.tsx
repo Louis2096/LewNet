@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
@@ -51,7 +51,6 @@ function usePasswordPair() {
 
 export function LoginPage() {
   const { user, system, refresh, loading } = useAuth();
-  const qc = useQueryClient();
   const [sp] = useSearchParams();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -81,7 +80,6 @@ export function LoginPage() {
       } else {
         await api.post('/api/auth/mfa', { code });
       }
-      qc.clear();
       await refresh();
       navigate(next.startsWith('/') ? next : '/', { replace: true });
     } catch (err) {
@@ -140,7 +138,6 @@ export function LoginPage() {
 
 export function SetupPage() {
   const { system, refresh, user } = useAuth();
-  const qc = useQueryClient();
   const navigate = useNavigate();
   const [siteName, setSiteName] = useState('LewNet');
   const [companyName, setCompanyName] = useState('');
@@ -158,7 +155,6 @@ export function SetupPage() {
     setError(null);
     try {
       await api.post('/api/setup', { siteName, companyName, name, email, password: pw.password });
-      qc.clear();
       await refresh();
       navigate('/', { replace: true });
     } catch (err) {
@@ -192,7 +188,6 @@ export function SetupPage() {
 
 export function RegisterPage() {
   const { system, refresh, user } = useAuth();
-  const qc = useQueryClient();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -216,7 +211,6 @@ export function RegisterPage() {
     setError(null);
     try {
       await api.post('/api/auth/register', { name, email, password: pw.password });
-      qc.clear();
       await refresh();
       navigate('/', { replace: true });
     } catch (err) {
@@ -333,7 +327,6 @@ export function ResetPasswordPage() {
 export function InvitePage() {
   const [sp] = useSearchParams();
   const token = sp.get('token') ?? '';
-  const qc = useQueryClient();
   const { refresh } = useAuth();
   const navigate = useNavigate();
   const invite = useQuery({ queryKey: ['invite', token], queryFn: () => api.get<{ email: string; name: string }>(`/api/auth/invite/${encodeURIComponent(token)}`), enabled: !!token, retry: false });
@@ -348,7 +341,6 @@ export function InvitePage() {
     setError(null);
     try {
       await api.post('/api/auth/invite/accept', { token, name: name ?? invite.data?.name ?? '', password: pw.password });
-      qc.clear();
       await refresh();
       navigate('/', { replace: true });
     } catch (err) {

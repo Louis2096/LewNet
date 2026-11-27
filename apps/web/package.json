@@ -22,5 +22,8 @@
     "react-router-dom": "^7.18.7",
     "tailwindcss": "^4.3.5",
     "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "tailwind-merge": "^3.7.1"
   }
 }

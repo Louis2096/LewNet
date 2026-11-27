@@ -38,8 +38,12 @@ describe('setup and authentication', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json().user.name).toBe(ADMIN.name);
     expect((await c.get('/api/auth/me')).statusCode).toBe(200);
+    expect((await c.get('/api/auth/session')).json().user.name).toBe(ADMIN.name);
     await c.post('/api/auth/logout');
     expect((await c.get('/api/auth/me')).statusCode).toBe(401);
+    const anon = await c.get('/api/auth/session');
+    expect(anon.statusCode).toBe(200);
+    expect(anon.json()).toEqual({ user: null, permissions: [] });
   });
 
   it('locks accounts after repeated failures', async () => {

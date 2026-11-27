@@ -62,6 +62,8 @@ function MenuList({ items, onDone }: { items: MenuItem[]; onDone: () => void }) 
               type="button"
               role="menuitem"
               disabled={item.disabled}
+              // keep focus where it was (e.g. the spreadsheet grid) – the menu closes on click anyway
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 onDone();
                 item.onClick?.();

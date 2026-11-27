@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   canonicalizeFormula,
+  listFunctions,
+  localizeFormula,
   colIndex,
   colName,
   createSheet,
@@ -82,6 +84,35 @@ describe('parser', () => {
     expect(canonicalizeFormula('=A1*1,5', 'de').formula).toBe('=A1*1.5');
     expect(canonicalizeFormula('=SVERWEIS(A1;B:C;2;FALSCH)', 'de').formula).toBe('=VLOOKUP(A1,B:C,2,FALSE)');
     expect(canonicalizeFormula('=ROUND(2.5,0)', 'en').formula).toBe('=ROUND(2.5,0)');
+    // German notation wins like in German Excel; English notation still works where unambiguous
+    expect(canonicalizeFormula('=SUMME(0,5)', 'de').formula).toBe('=SUM(0.5)');
+    expect(canonicalizeFormula('=ROUND(A1,2)', 'de').formula).toBe('=ROUND(A1,2)');
+    expect(canonicalizeFormula('=IF(A1>0,"a","b")', 'de').formula).toBe('=IF(A1>0,"a","b")');
+    expect(canonicalizeFormula('=SUM(A1:A3,2.5)', 'de').formula).toBe('=SUM(A1:A3,2.5)');
+  });
+
+  it('localizes canonical formulas for German display (round trip)', () => {
+    expect(localizeFormula('=SUM(D2:D3)', 'de')).toBe('=SUMME(D2:D3)');
+    expect(localizeFormula('=IF(A1>0.5,TRUE,"x;y")', 'de')).toBe('=WENN(A1>0,5;WAHR;"x;y")');
+    expect(localizeFormula('=SUM(D2:D3)', 'en')).toBe('=SUM(D2:D3)');
+    expect(localizeFormula('={1.5,2;3,4}', 'de')).toBe('={1,5, 2;3, 4}');
+    const samples = [
+      '=SUM(A1:A3,2.5)',
+      '=IF(AND(A1>=1,B1<>"a,b;c"),-1.25E+21,FALSE)',
+      "='Mein Blatt'!A1*2%+Tabelle2!$B$3",
+      '=VLOOKUP(A1,B:C,2,FALSE)&TEXT(TODAY(),"dd.mm.yyyy")',
+      '={1.5,2;3,4}',
+      '=SUM({1,2,3})/COUNTIF(A:A,">0,5")',
+      '=IF(A1,,2)',
+      '=-(1.5+0.25)^2',
+      '=ROUND(1/3,2)',
+      '=SUMIFS(C1:C9,A1:A9,"x",B1:B9,">=10")',
+    ];
+    for (const f of samples) expect(canonicalizeFormula(localizeFormula(f, 'de'), 'de').formula).toBe(f);
+    for (const fn of listFunctions()) {
+      const f = `=${fn.name}(1.5,A1)`;
+      expect(canonicalizeFormula(localizeFormula(f, 'de'), 'de').formula, fn.name).toBe(f);
+    }
   });
 
   it('reports syntax errors', () => {

@@ -13,7 +13,7 @@
  */
 import { parseDateString, serialToHms, serialToYmd } from './dates';
 import { isDateFormat, isTextFormat, type Locale } from './format';
-import { canonicalizeFormula } from './parser';
+import { canonicalizeFormula, localizeFormula } from './parser';
 import { ERROR_CODES, FormulaError, type ErrorCode, type Scalar } from './values';
 
 const CANONICAL_NUMBER_RE = /^-?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/;
@@ -165,11 +165,12 @@ export function parseUserInput(text: string, locale: Locale = 'de', currentForma
 
 /**
  * Text shown in the cell editor for a raw value (inverse of parseUserInput):
- * numbers use the locale's decimal separator, dates are shown as dates.
+ * numbers use the locale's decimal separator, dates are shown as dates and
+ * formulas use the locale's notation (German: =SUMME(A1;2,5)).
  */
 export function rawToEditText(raw: string | undefined, locale: Locale = 'de', format?: string): string {
   if (!raw) return '';
-  if (isFormulaRaw(raw)) return raw;
+  if (isFormulaRaw(raw)) return localizeFormula(raw, locale);
   const lit = rawToLiteral(raw);
   if (typeof lit === 'number') {
     if (isDateFormat(format) && lit >= 0) {

@@ -21,16 +21,24 @@ export function t(text: string, vars?: Record<string, string | number | null | u
 
 interface I18nValue {
   locale: Locale;
-  setLocale: (l: Locale) => void;
+  /** persist = false applies the language without remembering it as this device's explicit choice. */
+  setLocale: (l: Locale, persist?: boolean) => void;
   t: typeof t;
 }
 
 const Ctx = createContext<I18nValue>({ locale: 'de', setLocale: () => {}, t });
 
-function detect(): Locale {
+/** Language explicitly chosen on this device (language switch / profile), if any. */
+export function storedLocale(): Locale | null {
   const stored = localStorage.getItem('lewnet.locale');
-  if (stored === 'de' || stored === 'en') return stored;
-  return navigator.language?.toLowerCase().startsWith('de') ? 'de' : 'en';
+  return stored === 'de' || stored === 'en' ? stored : null;
+}
+
+// Order: user profile > explicit choice on this device > platform default (applied once the
+// system info is loaded) > German. The browser language is deliberately not used, so every
+// visitor sees the language the administrator configured.
+function detect(): Locale {
+  return storedLocale() ?? 'de';
 }
 
 export function I18nProvider({ children }: { children: (locale: Locale) => ReactNode }) {
@@ -43,10 +51,10 @@ export function I18nProvider({ children }: { children: (locale: Locale) => React
     () => ({
       locale,
       t,
-      setLocale: (l: Locale) => {
+      setLocale: (l: Locale, persist = true) => {
+        if (persist) localStorage.setItem('lewnet.locale', l);
         if (l === current) return;
         current = l;
-        localStorage.setItem('lewnet.locale', l);
         document.documentElement.lang = l;
         setLocaleState(l);
       },

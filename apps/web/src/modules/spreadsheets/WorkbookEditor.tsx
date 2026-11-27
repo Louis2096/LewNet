@@ -94,6 +94,10 @@ export default function WorkbookEditor() {
     return session.run(ops);
   };
   const focusGrid = () => setTimeout(() => gridRef.current?.focus(), 0);
+  const closeDialog = () => {
+    setDialog(null);
+    focusGrid();
+  };
   const clampPos = (r: number, c: number) => ({ r: Math.max(0, Math.min(sheet.rows - 1, r)), c: Math.max(0, Math.min(sheet.cols - 1, c)) });
   const goTo = (r: number, c: number, extend = false) => {
     const p = clampPos(r, c);
@@ -140,8 +144,15 @@ export default function WorkbookEditor() {
     undo: () => void session.undo(),
     redo: () => void session.redo(),
     toggle: (key) => void run(styleOps({ [key]: activeStyle?.[key] ? null : true })),
-    style: (patch) => void run(styleOps(patch)),
-    format: (code) => void run(styleOps({ nf: code || null })),
+    style: (patch) => {
+      void run(styleOps(patch));
+      // font size select etc. would otherwise keep the focus; the native colour picker must keep it
+      if (!('fc' in patch) && !('bg' in patch)) focusGrid();
+    },
+    format: (code) => {
+      void run(styleOps({ nf: code || null }));
+      focusGrid();
+    },
     decimals: (delta) => {
       const v = model.getValue(sheet.id, active.r, active.c);
       void run(styleOps({ nf: S.adjustDecimals(activeStyle?.nf, delta, typeof v === 'number' ? v : undefined) }));
@@ -578,7 +589,10 @@ export default function WorkbookEditor() {
           sheets={model.doc.sheets}
           activeId={sheet.id}
           readOnly={readOnly}
-          onSelect={(sid) => setSheetId(sid)}
+          onSelect={(sid) => {
+            setSheetId(sid);
+            focusGrid();
+          }}
           onAdd={() => void addSheet()}
           onRename={(sid, name) => void run([{ t: 'renameSheet', sheet: sid, name }])}
           onDelete={async (sid) => {
@@ -609,13 +623,20 @@ export default function WorkbookEditor() {
         </div>
       </div>
 
-      {menu && <ContextMenu x={menu.x} y={menu.y} items={menuItems()} onClose={() => setMenu(null)} />}
+      {menu && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          items={menuItems()}
+          onClose={() => {
+            setMenu(null);
+            focusGrid();
+          }}
+        />
+      )}
       <FindDialog
         open={dialog === 'find'}
-        onClose={() => {
-          setDialog(null);
-          focusGrid();
-        }}
+        onClose={closeDialog}
         model={model}
         sheet={sheet}
         onSelect={(r, c) => goTo(r, c)}
@@ -623,17 +644,14 @@ export default function WorkbookEditor() {
       />
       <FunctionsDialog
         open={dialog === 'functions'}
-        onClose={() => {
-          setDialog(null);
-          focusGrid();
-        }}
+        onClose={closeDialog}
         onInsert={(name) => {
           if (edit && edit.text.startsWith('=')) setEdit({ ...edit, text: `${edit.text}${name}(`, source: 'cell' });
           else startEdit(`=${name}(`);
         }}
       />
-      {dialog === 'share' && wb && <ShareDialog workbookId={wid} visibility={wb.visibility} internalAccess={wb.internalAccess} onClose={() => setDialog(null)} />}
-      {dialog === 'versions' && <VersionsDialog workbookId={wid} canEdit={session.access !== 'view'} isOwner={isOwner} onClose={() => setDialog(null)} />}
+      {dialog === 'share' && wb && <ShareDialog workbookId={wid} visibility={wb.visibility} internalAccess={wb.internalAccess} onClose={closeDialog} />}
+      {dialog === 'versions' && <VersionsDialog workbookId={wid} canEdit={session.access !== 'view'} isOwner={isOwner} onClose={closeDialog} />}
     </div>
   );
 }

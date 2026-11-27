@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { twMerge } from 'tailwind-merge';
 
+/** Joins class names; later Tailwind utilities override conflicting earlier ones (e.g. w-full → w-44). */
 export function cn(...classes: Array<string | false | null | undefined>): string {
-  return classes.filter(Boolean).join(' ');
+  return twMerge(classes.filter(Boolean).join(' '));
 }
 
 export function useDebounced<T>(value: T, delay = 300): T {

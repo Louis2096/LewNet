@@ -166,21 +166,23 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: FastifyInstan
 
   // ------------------------------------------------------------ web frontend (SPA)
   const webDist = config.webDistDir;
-  if (webDist && existsSync(path.join(webDist, 'index.html'))) {
+  const hasWeb = !!webDist && existsSync(path.join(webDist, 'index.html'));
+  if (hasWeb) {
     await app.register(fastifyStatic, {
       root: webDist,
       prefix: '/',
-      wildcard: false,
+      // wildcard mode serves files from disk on demand (new asset hashes after a rebuild work
+      // without restart); unknown paths fall through to the SPA fallback below via callNotFound
       index: false,
       setHeaders(reply, filePath) {
         if (filePath.includes(`${path.sep}assets${path.sep}`)) reply.header('Cache-Control', 'public, max-age=31536000, immutable');
       },
     });
+    app.get('/', (_req, reply) => reply.header('Cache-Control', 'no-cache').sendFile('index.html', { cacheControl: false }));
   }
-  const hasWeb = !!webDist && existsSync(path.join(webDist, 'index.html'));
   app.setNotFoundHandler((req, reply) => {
     if (hasWeb && req.method === 'GET' && !req.url.startsWith('/api/') && !path.extname(req.url.split('?')[0]!)) {
-      return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
+      return reply.header('Cache-Control', 'no-cache').sendFile('index.html', { cacheControl: false });
     }
     return reply.status(404).send({ error: { code: 'not_found', message: `Route ${req.method} ${req.url.split('?')[0]} nicht gefunden.` } });
   });

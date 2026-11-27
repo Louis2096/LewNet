@@ -1,7 +1,7 @@
 import { hasPermission } from '@lewnet/shared/permissions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
-import { useI18n } from '@/i18n';
+import { storedLocale, useI18n } from '@/i18n';
 import { api, ApiError, setAuthHandlers } from '@/lib/api';
 
 export interface RoleRef {
@@ -65,7 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: ['me'],
     queryFn: async () => {
       try {
-        return await api.get<{ user: CurrentUser; permissions: string[] }>('/api/auth/me');
+        const res = await api.get<{ user: CurrentUser | null; permissions: string[] }>('/api/auth/session');
+        return res.user ? { user: res.user, permissions: res.permissions } : null;
       } catch (e) {
         if (e instanceof ApiError && e.status === 401) return null;
         throw e;
@@ -86,8 +87,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user = me.data?.user ?? null;
   useEffect(() => {
     applyTheme(user?.theme ?? localStorage.getItem('lewnet.theme') ?? 'system');
+  }, [user?.theme]);
+
+  const defaultLocale = system.data?.defaultLocale;
+  useEffect(() => {
     if (user?.locale) setLocale(user.locale);
-  }, [user?.theme, user?.locale, setLocale]);
+    else if (!storedLocale() && (defaultLocale === 'de' || defaultLocale === 'en')) setLocale(defaultLocale, false);
+  }, [user?.locale, defaultLocale, setLocale]);
 
   useEffect(() => {
     const color = system.data?.accentColor;
@@ -112,8 +118,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       logout: async () => {
         await api.post('/api/auth/logout').catch(() => undefined);
-        qc.clear();
+        // keep the 'me' query (its observer drives the redirect), drop everything else of this session
         qc.setQueryData(['me'], null);
+        qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
       },
     };
   }, [me.data, me.isLoading, system.data, user, qc]);

@@ -170,7 +170,7 @@ export function Toolbar({ actions, style, readOnly, canUndo, canRedo }: { action
         <Redo2 className="size-4" />
       </TB>
       <Sep />
-      <Select className="h-7 w-44 py-0 text-xs" value={current?.id ?? 'custom'} onChange={(e) => actions.format(presets.find((p) => p.id === e.target.value)?.code ?? '')} aria-label={t('Zahlenformat')}>
+      <Select className="h-7 w-44 py-0 pr-1 pl-2 text-xs" value={current?.id ?? 'custom'} onChange={(e) => actions.format(presets.find((p) => p.id === e.target.value)?.code ?? '')} aria-label={t('Zahlenformat')}>
         {presets.map((p) => (
           <option key={p.id} value={p.id}>
             {t(p.label)}
@@ -192,7 +192,7 @@ export function Toolbar({ actions, style, readOnly, canUndo, canRedo }: { action
       </TB>
       <Sep />
       <Select
-        className="h-7 w-16 py-0 text-xs"
+        className="h-7 w-[4.5rem] py-0 pr-1 pl-2 text-xs"
         value={String(style?.fs ?? 10)}
         onChange={(e) => actions.style({ fs: Number(e.target.value) === 10 ? null : Number(e.target.value) })}
         aria-label={t('Schriftgröße')}
@@ -537,6 +537,8 @@ export function SheetTabs({
           <button
             key={s.id}
             type="button"
+            data-sheet-tab={s.id}
+            aria-current={s.id === activeId ? 'true' : undefined}
             onClick={() => onSelect(s.id)}
             onDoubleClick={() => {
               if (readOnly) return;

@@ -295,7 +295,14 @@ export const Grid = forwardRef<GridHandle, GridProps>(function Grid(props, ref) 
   });
 
   const onCellMouseDown = (e: React.MouseEvent) => {
+    if (e.button === 2) e.preventDefault(); // keep keyboard focus in the grid for context menu actions
     if (e.button !== 0) return;
+    // clicks on the scroll container's own scrollbars must keep their default behaviour
+    const sc = scrollRef.current;
+    if (sc && e.currentTarget === sc) {
+      const b = sc.getBoundingClientRect();
+      if (e.clientX - b.left >= sc.clientWidth || e.clientY - b.top >= sc.clientHeight) return;
+    }
     const pos = pointToCell(e.clientX, e.clientY);
     if (pos.vx < 0 || pos.vy < 0) return;
     // formula point mode: clicking a cell inserts a reference
@@ -329,6 +336,7 @@ export const Grid = forwardRef<GridHandle, GridProps>(function Grid(props, ref) 
   };
 
   const onColHeaderDown = (e: React.MouseEvent) => {
+    if (e.button === 2) e.preventDefault();
     if (e.button !== 0) return;
     const box = rootRef.current!.getBoundingClientRect();
     const vx = e.clientX - box.left - ROW_HEADER_W;
@@ -363,6 +371,7 @@ export const Grid = forwardRef<GridHandle, GridProps>(function Grid(props, ref) 
   };
 
   const onRowHeaderDown = (e: React.MouseEvent) => {
+    if (e.button === 2) e.preventDefault();
     if (e.button !== 0) return;
     const box = rootRef.current!.getBoundingClientRect();
     const vy = e.clientY - box.top - COL_HEADER_H;
@@ -387,9 +396,17 @@ export const Grid = forwardRef<GridHandle, GridProps>(function Grid(props, ref) 
 
   const onContext = (e: React.MouseEvent, kind: 'cell' | 'col' | 'row') => {
     e.preventDefault();
+    if (edit) props.onCommit('none');
+    const pos = pointToCell(e.clientX, e.clientY);
     if (kind === 'cell') {
-      const pos = pointToCell(e.clientX, e.clientY);
       if (!S.rectContains(rect, pos.r, pos.c)) props.onSel(single(pos.r, pos.c));
+    } else if (kind === 'col') {
+      // like Excel: right-clicking a column header outside a full-column selection selects that column
+      const fullCols = rect.r1 === 0 && rect.r2 === sheet.rows - 1;
+      if (!fullCols || pos.c < rect.c1 || pos.c > rect.c2) props.onSel({ anchor: { r: 0, c: pos.c }, focus: { r: sheet.rows - 1, c: pos.c } });
+    } else {
+      const fullRows = rect.c1 === 0 && rect.c2 === sheet.cols - 1;
+      if (!fullRows || pos.r < rect.r1 || pos.r > rect.r2) props.onSel({ anchor: { r: pos.r, c: 0 }, focus: { r: pos.r, c: sheet.cols - 1 } });
     }
     props.onContextMenu(e.clientX, e.clientY, kind);
   };
@@ -578,7 +595,8 @@ export const Grid = forwardRef<GridHandle, GridProps>(function Grid(props, ref) 
           const v = (e.target as HTMLTextAreaElement).value;
           (e.target as HTMLTextAreaElement).value = '';
           if (!v || readOnly) return;
-          props.onEdit({ r: active.r, c: active.c, text: v, mode: 'replace', source: 'cell' });
+          // very fast typing can reach the sink before the editor took focus: append instead of replacing
+          props.onEdit(edit ? { ...edit, text: edit.text + v } : { r: active.r, c: active.c, text: v, mode: 'replace', source: 'cell' });
         }}
         onCopy={(e) => {
           const data = props.onCopy(false);

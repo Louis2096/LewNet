@@ -150,6 +150,12 @@ export async function registerAuthRoutes(app: FastifyInstance, ctx: AppContext):
     return { user: toPublicUser(auth.user, auth.roles), permissions: auth.permissions };
   });
 
+  // Like /me, but anonymous visitors get 200 with user null (used by the web app on startup).
+  app.get('/api/auth/session', async (req) => {
+    if (!req.auth) return { user: null, permissions: [] };
+    return { user: toPublicUser(req.auth.user, req.auth.roles), permissions: req.auth.permissions };
+  });
+
   app.post('/api/auth/register', { config: loginLimit }, async (req, reply) => {
     if (ctx.settings.get<string>('auth.registration') !== 'open') throw forbidden('Die Registrierung ist deaktiviert.');
     const body = parse(z.object({ name: z.string().trim().min(1).max(200), email: zEmail, password: z.string().min(1).max(256) }), req.body);

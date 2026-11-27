@@ -250,6 +250,8 @@ describe('user input', () => {
     expect(parseUserInput('24.12.2026', 'de')).toEqual({ raw: '46380', format: 'dd.mm.yyyy' });
     expect(parseUserInput('wahr', 'de')).toEqual({ raw: 'TRUE' });
     expect(parseUserInput('=summe(a1;a2)', 'de').raw).toBe('=SUM(A1,A2)');
+    expect(rawToEditText('=SUM(A1,2.5)', 'de')).toBe('=SUMME(A1;2,5)');
+    expect(rawToEditText('=SUM(A1,2.5)', 'en')).toBe('=SUM(A1,2.5)');
     expect(parseUserInput('Hallo', 'de')).toEqual({ raw: 'Hallo' });
     expect(parseUserInput('00123', 'de', '@')).toEqual({ raw: "'00123" });
     expect(parseUserInput("'123", 'de')).toEqual({ raw: "'123" });
@@ -260,7 +262,7 @@ describe('user input', () => {
     expect(rawToEditText('46380', 'de', 'dd.mm.yyyy')).toBe('24.12.2026');
     expect(rawToEditText('0.125', 'de', '0.0%')).toBe('12,5%');
     expect(rawToEditText("'123", 'de')).toBe("'123");
-    expect(rawToEditText('=SUM(A1)', 'de')).toBe('=SUM(A1)');
+    expect(rawToEditText('=SUM(A1)', 'de')).toBe('=SUMME(A1)');
   });
 });
 
