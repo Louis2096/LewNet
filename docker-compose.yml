@@ -1,0 +1,45 @@
+# LewNet mit Docker Compose
+#
+#   docker compose up -d                       # SQLite (Standard), Daten im Volume lewnet-data
+#   docker compose --profile postgres up -d    # zusätzlich PostgreSQL starten
+#
+# Für PostgreSQL in .env setzen:
+#   DATABASE_CLIENT=pg
+#   DATABASE_URL=postgres://lewnet:lewnet@db:5432/lewnet
+# Alle Einstellungen: siehe .env.example
+services:
+  lewnet:
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-bookworm-slim}
+    image: lewnet:latest
+    restart: unless-stopped
+    ports:
+      - "${LEWNET_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - lewnet-data:/data
+
+  db:
+    image: postgres:17-alpine
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lewnet
+      POSTGRES_USER: lewnet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lewnet}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lewnet"]
+      interval: 10s
+      retries: 5
+
+volumes:
+  lewnet-data:
+  db-data:

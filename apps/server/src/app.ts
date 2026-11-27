@@ -27,6 +27,7 @@ import { createUser, ensureSystemRoles } from './core/users';
 import { coreMigrations } from './db/coreMigrations';
 import { createDb, nowIso, runMigrations } from './db/index';
 import { notFound, registerErrorHandler } from './lib/errors';
+import { prettyLogStream } from './lib/prettyLog';
 import { allModules } from './modules/index';
 import type { ServerModule } from './modules/types';
 import { APP_VERSION } from './version';
@@ -41,7 +42,7 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: FastifyInstan
   const { config } = opts;
   const modules = opts.modules ?? allModules;
   const app = Fastify({
-    logger: opts.logger === false ? false : { level: config.logLevel },
+    logger: opts.logger === false ? false : { level: config.logLevel, ...(config.logPretty ? { stream: prettyLogStream() } : {}) },
     trustProxy: config.trustProxy,
     bodyLimit: 25 * 1024 * 1024,
   });
