@@ -71,7 +71,7 @@ function GeneralTab({ values }: { values: Values }) {
                 {(id) => (
                   <Select id={id} value={String(v['general.defaultLocale'])} onChange={(e) => set('general.defaultLocale', e.target.value)}>
                     <option value="de">Deutsch</option>
-                    <option value="en">English</option>
+                    <option value="en">English (teilweise übersetzt)</option>
                   </Select>
                 )}
               </Field>

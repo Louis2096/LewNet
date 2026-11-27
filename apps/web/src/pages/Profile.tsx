@@ -60,7 +60,7 @@ function GeneralTab() {
             {(id) => (
               <Select id={id} value={locale} onChange={(e) => setLoc(e.target.value as 'de' | 'en')}>
                 <option value="de">Deutsch</option>
-                <option value="en">English</option>
+                <option value="en">English (teilweise übersetzt)</option>
               </Select>
             )}
           </Field>

@@ -206,13 +206,14 @@ function UserMenu() {
         { label: t('Hell'), icon: <Sun className="size-4" />, onClick: () => void setTheme('light') },
         { label: t('Dunkel'), icon: <Moon className="size-4" />, onClick: () => void setTheme('dark') },
         { label: t('System'), icon: <Monitor className="size-4" />, onClick: () => void setTheme('system') },
-        { separator: true, label: '' },
+        { separator: true, label: '', hidden: locale === 'de' },
         {
-          label: locale === 'de' ? 'English' : 'Deutsch',
-          icon: <span className="text-xs font-semibold">{locale === 'de' ? 'EN' : 'DE'}</span>,
+          // English is only partially translated: offered in the profile, quick switch back to German only
+          label: 'Deutsch',
+          hidden: locale === 'de',
+          icon: <span className="text-xs font-semibold">DE</span>,
           onClick: () => {
-            const next = locale === 'de' ? 'en' : 'de';
-            void api.patch('/api/profile', { locale: next }).finally(() => setLocale(next));
+            void api.patch('/api/profile', { locale: 'de' }).finally(() => setLocale('de'));
           },
         },
         { separator: true, label: '' },
