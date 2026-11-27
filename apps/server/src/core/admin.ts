@@ -5,7 +5,7 @@ import type { AppContext } from '../context';
 import { insertId, nowIso, paginate, parseJson, toBool, whereSearch } from '../db/index';
 import { hashPassword, randomToken } from '../lib/crypto';
 import { badRequest, conflict, forbidden, notFound } from '../lib/errors';
-import { parse, zEmail, zPage } from '../lib/validation';
+import { parse, patchSchema, zEmail, zPage } from '../lib/validation';
 import { appUrl, createOneTimeToken } from './auth/routes';
 import { requireAuth, requirePermission, revokeUserSessions } from './auth/session';
 import type { UserRow } from './auth/types';
@@ -266,7 +266,7 @@ export async function registerAdminRoutes(app: FastifyInstance, ctx: AppContext)
 
   app.patch('/api/roles/:id', rolesPerm, async (req) => {
     const id = Number((req.params as { id: string }).id);
-    const body = parse(roleBody.partial(), req.body);
+    const body = parse(patchSchema(roleBody), req.body);
     const role = (await ctx.db('roles').where({ id }).first()) as { key: string; name: string; permissions: string } | undefined;
     if (!role) throw notFound('Rolle nicht gefunden.');
     const update: Record<string, unknown> = { updated_at: nowIso() };
@@ -415,7 +415,7 @@ export async function registerAdminRoutes(app: FastifyInstance, ctx: AppContext)
 
   app.patch('/api/custom-fields/:id', settingsPerm, async (req) => {
     const id = Number((req.params as { id: string }).id);
-    const body = parse(fieldBody.omit({ entityType: true, key: true, type: true }).partial(), req.body);
+    const body = parse(patchSchema(fieldBody.omit({ entityType: true, key: true, type: true })), req.body);
     const exists = await ctx.db('custom_field_definitions').where({ id }).first();
     if (!exists) throw notFound();
     const update: Record<string, unknown> = { updated_at: nowIso() };

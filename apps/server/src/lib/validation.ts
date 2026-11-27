@@ -1,4 +1,4 @@
-import { z, type ZodType } from 'zod';
+import { z, type ZodRawShape, type ZodType } from 'zod';
 import { badRequest, zodDetails } from './errors';
 
 // German validation messages
@@ -51,3 +51,16 @@ export const zPage = z.object({
   sort: z.string().max(50).optional(),
   dir: z.enum(['asc', 'desc']).default('asc'),
 });
+
+/**
+ * Makes all fields optional and removes default values, so that PATCH requests
+ * only change the fields that were actually sent (z.partial() keeps defaults in Zod 4).
+ */
+export function patchSchema<T extends ZodRawShape>(schema: z.ZodObject<T>) {
+  const shape: Record<string, ZodType> = {};
+  for (const [key, field] of Object.entries(schema.shape)) {
+    const f = field as ZodType;
+    shape[key] = (f instanceof z.ZodDefault ? (f.unwrap() as ZodType) : f).optional();
+  }
+  return z.object(shape) as unknown as z.ZodObject<{ [K in keyof T]: z.ZodOptional<T[K] extends z.ZodDefault<infer I> ? I : T[K]> }>;
+}

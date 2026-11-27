@@ -46,6 +46,8 @@ export interface ServerModule {
   /** Default permissions granted to the system roles when they are created. */
   defaultRolePermissions?: Partial<Record<'manager' | 'user' | 'viewer', string[]>>;
   register(app: FastifyInstance, ctx: AppContext): Promise<void> | void;
+  /** Optional unauthenticated routes under /api/public/<id>/… (no CSRF check, use rate limits). */
+  registerPublic?(app: FastifyInstance, ctx: AppContext): Promise<void> | void;
   init?(ctx: AppContext): Promise<void> | void;
   search?(ctx: AppContext, auth: AuthInfo, q: string): Promise<SearchResult[]>;
   dashboard?(ctx: AppContext, auth: AuthInfo): Promise<DashboardWidget[]>;

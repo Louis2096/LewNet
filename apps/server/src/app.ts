@@ -142,6 +142,17 @@ export async function buildApp(opts: BuildOptions): Promise<{ app: FastifyInstan
       },
       { prefix: `/api/${m.id}` },
     );
+    if (m.registerPublic) {
+      await app.register(
+        async (instance) => {
+          instance.addHook('onRequest', async () => {
+            if (!ctx.modules.isEnabled(m.id)) throw notFound(`Das Modul „${m.name}“ ist deaktiviert.`);
+          });
+          await m.registerPublic!(instance, ctx);
+        },
+        { prefix: `/api/public/${m.id}` },
+      );
+    }
   }
 
   await ensureSystemRoles(ctx);
