@@ -1,0 +1,171 @@
+import type { Tone } from '@/components/ui/Misc';
+import { t } from '@/i18n';
+
+export const LICENSE_TYPES: Record<string, string> = {
+  subscription: 'Abonnement',
+  perpetual: 'Dauerlizenz',
+  volume: 'Volumenlizenz',
+  site: 'Standortlizenz',
+  oem: 'OEM',
+  concurrent: 'Concurrent (gleichzeitig)',
+  trial: 'Testlizenz',
+  open_source: 'Open Source',
+  other: 'Sonstige',
+};
+
+export const LICENSE_STATUS: Record<string, { label: string; tone: Tone }> = {
+  active: { label: 'Aktiv', tone: 'green' },
+  expiring: { label: 'Läuft bald ab', tone: 'yellow' },
+  expired: { label: 'Abgelaufen', tone: 'red' },
+  suspended: { label: 'Pausiert', tone: 'gray' },
+  revoked: { label: 'Widerrufen', tone: 'red' },
+  cancelled: { label: 'Gekündigt', tone: 'gray' },
+  draft: { label: 'Entwurf', tone: 'blue' },
+};
+
+export const STORED_LICENSE_STATUS: Record<string, string> = {
+  active: 'Aktiv',
+  suspended: 'Pausiert',
+  revoked: 'Widerrufen',
+  cancelled: 'Gekündigt',
+  draft: 'Entwurf',
+};
+
+export const BILLING: Record<string, string> = { once: 'Einmalig', monthly: 'Monatlich', quarterly: 'Quartalsweise', yearly: 'Jährlich' };
+export const DIRECTIONS: Record<string, string> = { inbound: 'Eigene Lizenz (erworben)', outbound: 'Kundenlizenz (vergeben)' };
+export const PRODUCT_KINDS: Record<string, string> = { external: 'Fremdprodukt (Einkauf)', own: 'Eigenes Produkt (Vergabe)' };
+
+export const ORG_KINDS: Record<string, string> = { customer: 'Kunde', supplier: 'Lieferant', partner: 'Partner', other: 'Sonstige' };
+
+export const ASSET_CATEGORIES: Record<string, string> = {
+  laptop: 'Notebook',
+  desktop: 'Desktop-PC',
+  server: 'Server',
+  mobile: 'Smartphone',
+  tablet: 'Tablet',
+  monitor: 'Monitor',
+  printer: 'Drucker',
+  network: 'Netzwerk',
+  peripheral: 'Zubehör',
+  vehicle: 'Fahrzeug',
+  furniture: 'Mobiliar',
+  other: 'Sonstiges',
+};
+
+export const ASSET_STATUS: Record<string, { label: string; tone: Tone }> = {
+  in_use: { label: 'In Benutzung', tone: 'green' },
+  in_stock: { label: 'Auf Lager', tone: 'blue' },
+  ordered: { label: 'Bestellt', tone: 'purple' },
+  repair: { label: 'In Reparatur', tone: 'yellow' },
+  retired: { label: 'Ausgemustert', tone: 'gray' },
+  lost: { label: 'Verloren', tone: 'red' },
+};
+
+const ACTIONS: Record<string, string> = {
+  'auth.login': 'Anmeldung',
+  'auth.logout': 'Abmeldung',
+  'auth.login_failed': 'Fehlgeschlagene Anmeldung',
+  'auth.mfa_failed': 'Falscher 2FA-Code',
+  'auth.recovery_code_used': 'Wiederherstellungscode verwendet',
+  'auth.password_reset_requested': 'Passwort-Reset angefordert',
+  'auth.password_reset': 'Passwort zurückgesetzt',
+  'system.setup': 'Ersteinrichtung',
+  'system.job_run': 'Aufgabe ausgeführt',
+  'user.created': 'Benutzer angelegt',
+  'user.updated': 'Benutzer geändert',
+  'user.deleted': 'Benutzer gelöscht',
+  'user.registered': 'Registrierung',
+  'user.invite_accepted': 'Einladung angenommen',
+  'user.password_reset': 'Passwort durch Admin zurückgesetzt',
+  'user.2fa_reset': '2FA zurückgesetzt',
+  'user.unlocked': 'Konto entsperrt',
+  'role.created': 'Rolle angelegt',
+  'role.updated': 'Rolle geändert',
+  'role.deleted': 'Rolle gelöscht',
+  'settings.updated': 'Einstellungen geändert',
+  'settings.modules': 'Module geändert',
+  'profile.updated': 'Profil geändert',
+  'profile.password_changed': 'Passwort geändert',
+  'profile.2fa_enabled': '2FA aktiviert',
+  'profile.2fa_disabled': '2FA deaktiviert',
+  'profile.token_created': 'API-Token erstellt',
+  'profile.token_deleted': 'API-Token gelöscht',
+  'profile.sessions_revoked': 'Sitzungen abgemeldet',
+  'custom_field.created': 'Zusatzfeld angelegt',
+  'custom_field.updated': 'Zusatzfeld geändert',
+  'custom_field.deleted': 'Zusatzfeld gelöscht',
+  'attachment.uploaded': 'Anhang hochgeladen',
+  'attachment.deleted': 'Anhang gelöscht',
+  'license.created': 'Lizenz angelegt',
+  'license.updated': 'Lizenz geändert',
+  'license.deleted': 'Lizenz gelöscht',
+  'license.renewed': 'Lizenz verlängert',
+  'license.generated': 'Lizenzschlüssel erzeugt',
+  'license.assigned': 'Lizenz zugewiesen',
+  'license.unassigned': 'Zuweisung aufgehoben',
+  'license.activated': 'Lizenz aktiviert',
+  'license.deactivated': 'Aktivierung aufgehoben',
+  'license.imported': 'Lizenzen importiert',
+  'license.exported': 'Lizenzen exportiert',
+  'license_product.created': 'Produkt angelegt',
+  'license_product.updated': 'Produkt geändert',
+  'license_product.deleted': 'Produkt gelöscht',
+  'organization.created': 'Organisation angelegt',
+  'organization.updated': 'Organisation geändert',
+  'organization.deleted': 'Organisation gelöscht',
+  'organization.imported': 'Organisationen importiert',
+  'contact.created': 'Ansprechpartner angelegt',
+  'contact.updated': 'Ansprechpartner geändert',
+  'contact.deleted': 'Ansprechpartner gelöscht',
+  'asset.created': 'Gerät angelegt',
+  'asset.updated': 'Gerät geändert',
+  'asset.deleted': 'Gerät gelöscht',
+  'asset.imported': 'Geräte importiert',
+  'workbook.created': 'Arbeitsmappe angelegt',
+  'workbook.imported': 'Arbeitsmappe importiert',
+  'workbook.updated': 'Arbeitsmappe geändert',
+  'workbook.deleted': 'Arbeitsmappe gelöscht',
+  'workbook.duplicated': 'Arbeitsmappe kopiert',
+  'workbook.shared': 'Freigabe geändert',
+  'workbook.snapshot': 'Version gespeichert',
+  'workbook.restored': 'Version wiederhergestellt',
+};
+
+export function actionLabel(action: string): string {
+  return t(ACTIONS[action] ?? action);
+}
+
+export const FIELD_LABELS: Record<string, string> = {
+  name: 'Name',
+  email: 'E-Mail',
+  status: 'Status',
+  roles: 'Rollen',
+  kind: 'Art',
+  type: 'Typ',
+  license_key: 'Lizenzschlüssel',
+  seats: 'Plätze',
+  max_activations: 'Max. Aktivierungen',
+  expires_at: 'Ablaufdatum',
+  start_date: 'Beginn',
+  purchase_date: 'Kaufdatum',
+  cost_cents: 'Kosten (Cent)',
+  billing_cycle: 'Abrechnung',
+  auto_renew: 'Automatische Verlängerung',
+  notice_period_days: 'Kündigungsfrist (Tage)',
+  owner_user_id: 'Verantwortlich',
+  organization_id: 'Organisation',
+  product_id: 'Produkt',
+  holder_name: 'Lizenznehmer',
+  notes: 'Notizen',
+  tags: 'Schlagwörter',
+  custom_fields: 'Zusatzfelder',
+  assigned_user_id: 'Zugewiesen an',
+  location: 'Standort',
+  warranty_until: 'Garantie bis',
+  serial_number: 'Seriennummer',
+  asset_tag: 'Inventarnummer',
+  category: 'Kategorie',
+  city: 'Ort',
+  phone: 'Telefon',
+  permissions: 'Berechtigungen',
+};
