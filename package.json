@@ -1,0 +1,34 @@
+{
+  "name": "lewnet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LewNet – modulare Verwaltungsplattform mit Nutzersystem, Lizenzverwaltung, Kontakten, Inventar und Tabellenkalkulation",
+  "license": "UNLICENSED",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm run dev -w @lewnet/server",
+    "dev:web": "npm run dev -w @lewnet/web",
+    "build": "npm run build -w @lewnet/web && npm run build -w @lewnet/server",
+    "start": "node apps/server/dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/shared --noEmit && tsc -p apps/server --noEmit && tsc -p apps/web --noEmit",
+    "cli": "npm run cli -w @lewnet/server --"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "vite": "^7.3.8"
+  }
+}

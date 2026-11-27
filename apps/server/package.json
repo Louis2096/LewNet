@@ -1,0 +1,40 @@
+{
+  "name": "@lewnet/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LewNet API-Server (Fastify)",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "node build.mjs",
+    "start": "node dist/index.js",
+    "cli": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/multipart": "^10.1.9",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11.3.7",
+    "better-sqlite3": "^13.2.0",
+    "exceljs": "^4.4.0",
+    "fastify": "^5.12.8",
+    "knex": "^3.3.0",
+    "mysql2": "^3.24.6",
+    "nodemailer": "^7.0.13",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@lewnet/shared": "1.0.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/nodemailer": "^7.0.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15"
+  }
+}

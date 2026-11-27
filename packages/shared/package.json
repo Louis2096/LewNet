@@ -1,0 +1,14 @@
+{
+  "name": "@lewnet/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gemeinsamer Code für Server und Web: Formel-Engine, Tabellenmodell, Berechtigungen",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./spreadsheet": "./src/spreadsheet/index.ts"
+  },
+  "sideEffects": false
+}

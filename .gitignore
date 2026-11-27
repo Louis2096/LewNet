@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.local
+/data/
+apps/server/data/
+*.sqlite
+*.sqlite3
+*.db
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+test-results/
+playwright-report/
