@@ -10,5 +10,7 @@
     ".": "./src/index.ts",
     "./spreadsheet": "./src/spreadsheet/index.ts"
   },
-  "sideEffects": false
+  "sideEffects": [
+    "./src/spreadsheet/functions/*.ts"
+  ]
 }
