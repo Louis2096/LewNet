@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Building2, FileSpreadsheet, KeyRound, MonitorSmartphone, Package, Search, UserRound, Users } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Input } from '@/components/ui/Form';
 import { Card, EmptyState, PageHeader, Spinner } from '@/components/ui/Misc';
@@ -40,6 +40,7 @@ export default function SearchPage() {
   const [sp, setSp] = useSearchParams();
   const q = sp.get('q') ?? '';
   const [text, setText] = useState(q);
+  useEffect(() => setText(q), [q]);
   const { data, isFetching } = useQuery({ queryKey: ['search', q], queryFn: () => api.get<{ results: Result[] }>('/api/search', { q }), enabled: q.length > 0 });
   const groups = new Map<string, Result[]>();
   for (const r of data?.results ?? []) groups.set(r.type, [...(groups.get(r.type) ?? []), r]);

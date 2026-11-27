@@ -90,6 +90,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   --grid-line: #e4e4e7;
   --grid-header: #f4f4f5;
   --grid-header-active: #e0e7ff;
+  --grid-surface: #ffffff;
   /* validated single-series chart hue (light surface) */
   --series-1: #257de0;
 }
@@ -98,6 +99,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
   --grid-line: #3f3f46;
   --grid-header: #18181b;
   --grid-header-active: #312e81;
+  --grid-surface: #09090b;
   /* validated single-series chart hue (dark surface) */
   --series-1: #338ced;
 }
